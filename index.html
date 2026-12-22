@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Wedding of Aimi &amp; Faiz — wed.simanten.com</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #f6efe6;
+      --bg-brown: #7c5638;
+      --bg-brown-dark: #4e311d;
+      --ink-dark: #3b2618;
+      --ink-light: #fff9f2;
+      --accent-rose: #b84a5a;
+      --frame-gold: #d9be98;
+      --max-w: 430px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: #141414;
+      display: flex;
+      justify-content: center;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      color: var(--ink-dark);
+      overflow: hidden;
+    }
+
+    /* Frame mobile utama */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: var(--max-w);
+      height: 100dvh;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      background: var(--bg-cream);
+      scrollbar-width: none;
+    }
+    .app-shell::-webkit-scrollbar { display: none; }
+
+    .app-shell.locked {
+      overflow: hidden;
+    }
+
+    /* Canvas kelopak jatuh */
+    #petals-canvas {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: var(--max-w);
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    /* Setiap layar / section */
+    .scene {
+      position: relative;
+      width: 100%;
+      min-height: 100dvh;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 22px;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    /* Placeholder ilustrasi latar (ganti dengan URL aset asli bila ada) */
+    .scene-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      z-index: 0;
+    }
+
+    .arch-mask {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: calc(100dvh - 44px);
+      border-top-left-radius: 210px;
+      border-top-right-radius: 210px;
+      border: 2px solid rgba(217, 190, 152, 0.75);
+      box-shadow: inset 0 0 0 6px rgba(255, 249, 242, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 18px;
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 250, 244, 0.72) 0%,
+        rgba(255, 246, 236, 0.35) 50%,
+        rgba(64, 34, 24, 0.45) 100%
+      );
+    }
+
+    /* Section 1: Hero */
+    .hero .scene-bg {
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 244, 230, 0.9), rgba(168, 126, 102, 0.65)),
+        linear-gradient(180deg, #e9d5c3 0%, #c99b8b 55%, #6e353b 100%);
+    }
+
+    .eyebrow {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.15rem;
+      letter-spacing: 0.08em;
+      color: var(--ink-dark);
+      margin-bottom: 6px;
+    }
+
+    .couple-names {
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(3.1rem, 12vw, 4.2rem);
+      line-height: 0.98;
+      color: #3d2418;
+      text-shadow: 0 2px 12px rgba(255, 255, 255, 0.75);
+    }
+
+    .amp {
+      display: block;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 1.8rem;
+      line-height: 1.1;
+      margin: 2px 0;
+    }
+
+    .swipe-hint {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      color: var(--ink-light);
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      animation: floatUp 1.8s ease-in-out infinite;
+    }
+
+    @keyframes floatUp {
+      0%, 100% { transform: translate(-50%, 0); opacity: 0.85; }
+      50% { transform: translate(-50%, -6px); opacity: 1; }
+    }
+
+    /* Section 2: Ayat QS. Ar-Rum: 21 */
+    .verse-scene {
+      background: var(--bg-brown);
+      color: var(--ink-light);
+    }
+
+    .floral-divider {
+      width: 64px;
+      height: 44px;
+      margin-bottom: 18px;
+      opacity: 0.9;
+    }
+
+    .verse-text {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.18rem;
+      line-height: 1.65;
+      max-width: 34ch;
+    }
+
+    .verse-ref {
+      margin-top: 10px;
+      font-size: 0.95rem;
+      opacity: 0.92;
+    }
+
+    /* Section 3: Basmalah & Salam */
+    .salam-scene {
+      background: #efe3d6;
+    }
+
+    .basmalah {
+      font-family: "Amiri", serif;
+      font-size: 2rem;
+      color: var(--bg-brown-dark);
+      margin-bottom: 10px;
+    }
+
+    .salam-title {
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 1.25rem;
+      margin-bottom: 12px;
+    }
+
+    .salam-body {
+      font-size: 0.92rem;
+      line-height: 1.65;
+      max-width: 34ch;
+    }
+
+    /* Section 4: Gate / Cover */
+    .gate-scene .scene-bg {
+      background:
+        radial-gradient(circle at 50% 40%, rgba(255, 248, 240, 0.92), rgba(145, 92, 82, 0.75)),
+        linear-gradient(180deg, #f3e4d6 0%, #8a4b4f 100%);
+    }
+
+    .monogram {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 4.5rem;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      color: var(--bg-brown-dark);
+      line-height: 1;
+      margin-bottom: 18px;
+    }
+
+    .guest-label {
+      font-size: 0.9rem;
+      color: var(--ink-dark);
+    }
+
+    .guest-name {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.85rem;
+      font-weight: 600;
+      margin: 2px 0 6px;
+    }
+
+    .guest-note {
+      font-size: 0.85rem;
+      opacity: 0.85;
+      margin-bottom: 22px;
+    }
+
+    .btn-open {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      background: var(--bg-brown-dark);
+      color: var(--ink-light);
+      padding: 13px 28px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .btn-open:active { transform: scale(0.97); }
+
+/* Navigasi / Utilitas umum lanjutan */
+.section-title {
+  font-family: "Great Vibes", cursive;
+  font-size: 2.6rem;
+  color: var(--bg-brown-dark);
+  margin-bottom: 14px;
+}
+
+.card {
+  width: 100%;
+  background: rgba(255, 251, 246, 0.92);
+  border: 1px solid rgba(217, 190, 152, 0.8);
+  border-radius: 18px;
+  padding: 20px 18px;
+  box-shadow: 0 8px 24px rgba(59, 38, 24, 0.08);
+  margin-bottom: 14px;
+}
+
+/* Section 5: Mempelai */
+.couple-scene {
+  background: #f5ebe0;
+}
+
+.profile-photo {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--frame-gold);
+  margin: 0 auto 10px;
+  display: block;
+  background: #e6d5c3;
+}
+
+.person-name {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--bg-brown-dark);
+}
+
+.person-parent {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  margin-top: 4px;
+  opacity: 0.88;
+}
+
+/* Section 6: Acara & Countdown */
+.event-scene {
+  background: var(--bg-brown);
+  color: var(--ink-light);
+}
+
+.event-scene .section-title {
+  color: var(--ink-light);
+}
+
+.event-scene .card {
+  background: rgba(255, 249, 242, 0.12);
+  border-color: rgba(255, 249, 242, 0.35);
+  color: var(--ink-light);
+}
+
+.event-heading {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.45rem;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.event-meta {
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.countdown {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  width: 100%;
+  margin: 10px 0 16px;
+}
+
+.cd-box {
+  background: rgba(78, 49, 29, 0.8);
+  border: 1px solid rgba(217, 190, 152, 0.45);
+  border-radius: 12px;
+  padding: 10px 4px;
+}
+
+.cd-num {
+  font-size: 1.25rem;
+  font-weight: 600;
+  display: block;
+}
+
+.cd-lbl {
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.btn-outline {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--frame-gold);
+  color: var(--ink-light);
+  text-decoration: none;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Section 7: Galeri */
+.gallery-scene {
+  background: #efe3d6;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+
+.gallery-item {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #d9be98, #a97c62);
+  object-fit: cover;
+}
+
+/* Section 8: RSVP & Ucapan */
+.rsvp-scene {
+  background: #f6efe6;
+}
+
+.form-group {
+  text-align: left;
+  margin-bottom: 10px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.form-control {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #d5bfa6;
+  background: #fff;
+  font-family: inherit;
+  font-size: 0.86rem;
+}
+
+.wishes-list {
+  width: 100%;
+  max-height: 180px;
+  overflow-y: auto;
+  text-align: left;
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wish-item {
+  background: #fff;
+  border-left: 3px solid var(--bg-brown);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+}
+
+.wish-item strong {
+  display: block;
+  color: var(--bg-brown-dark);
+  margin-bottom: 2px;
+}
+
+/* Section 9: Hadiah & Penutup */
+.closing-scene {
+  background: var(--bg-brown-dark);
+  color: var(--ink-light);
+}
+
+.closing-scene .section-title {
+  color: var(--ink-light);
+}
+
+.btn-copy {
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  background: var(--frame-gold);
+  color: var(--ink-dark);
+  padding: 8px 18px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+  </style>
+</head>
+<body>
+  <canvas id="petals-canvas"></canvas>
+
+  <main id="appShell" class="app-shell" aria-label="Undangan Digital">
+    <!-- 1. Hero Opening -->
+    <section class="scene hero" id="scene-hero">
+      <div class="scene-bg" role="img" aria-label="Latar masjid, air terjun, dan bunga"></div>
+      <div class="arch-mask">
+        <p class="eyebrow">The Wedding of</p>
+        <h1 class="couple-names">
+          Aimi
+          <span class="amp">&amp;</span>
+          Faiz
+        </h1>
+      </div>
+      <div class="swipe-hint" aria-hidden="true">
+        <span>&#8963;</span>
+        <span>Swipe Up</span>
+      </div>
+    </section>
+
+    <!-- 2. Ayat QS. Ar-Rum: 21 -->
+    <section class="scene verse-scene" id="scene-verse">
+      <svg class="floral-divider" viewBox="0 0 64 44" fill="none" aria-hidden="true">
+        <path d="M32 40V8M32 22C24 22 18 16 16 10M32 26C40 26 46 20 48 14" stroke="#f6efe6" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="16" cy="10" r="3" fill="#e8c7b0"/>
+        <circle cx="48" cy="14" r="3" fill="#e8c7b0"/>
+        <circle cx="32" cy="8" r="3.5" fill="#f6efe6"/>
+      </svg>
+      <p class="verse-text">
+        &ldquo;Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu berpasangan-pasangan dari jenismu sendiri, supaya kamu merasa tenang dan tenteram kepada-Nya, dan dijadikan-Nya diantaramu rasa kasih dan sayang. Sesungguhnya pada yang demikian itu benar-benar terdapat tanda-tanda bagi kaum yang berpikir.&rdquo;
+      </p>
+      <p class="verse-ref">(QS. Ar-Rum: 21)</p>
+    </section>
+
+    <!-- 3. Basmalah & Salam -->
+    <section class="scene salam-scene" id="scene-salam">
+      <div class="arch-mask">
+        <p class="basmalah" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+        <p class="salam-title">Assalamu&apos;alaikum Warahmatullahi Wabarakatuh</p>
+        <p class="salam-body">
+          Dengan memohon rahmat dan ridha Allah SWT, Mohon doa restu Encik/Puan/Cik/Saudara/i dalam rangka melangsungkan pernikahan putera-puteri kami:
+        </p>
+      </div>
+    </section>
+
+    <!-- 4. Gate / Cover -->
+    <section class="scene gate-scene" id="scene-gate">
+      <div class="scene-bg"></div>
+      <div class="arch-mask">
+        <div class="monogram" aria-label="Monogram FA">FA</div>
+        <p class="guest-label">Kepada Yth.</p>
+        <p class="guest-name">Simanten</p>
+        <p class="guest-note">( Tes )</p>
+        <button type="button" class="btn-open" id="btnOpenInvitation">Buka Undangan</button>
+      </div>
+    </section>
+
+<!-- 5. Profil Mempelai -->
+<section class="scene couple-scene" id="scene-couple">
+  <h2 class="section-title">Mempelai</h2>
+
+  <div class="card">
+    <div class="profile-photo" role="img" aria-label="Foto Aimi"></div>
+    <h3 class="person-name">Aimi</h3>
+    <p class="person-parent">
+      Putri dari Bapak [Nama Ayah] &amp; Ibu [Nama Ibu]
+    </p>
+  </div>
+
+  <p class="amp" style="color: var(--bg-brown-dark);">&amp;</p>
+
+  <div class="card">
+    <div class="profile-photo" role="img" aria-label="Foto Faiz"></div>
+    <h3 class="person-name">Faiz</h3>
+    <p class="person-parent">
+      Putra dari Bapak [Nama Ayah] &amp; Ibu [Nama Ibu]
+    </p>
+  </div>
+</section>
+
+<!-- 6. Acara & Countdown -->
+<section class="scene event-scene" id="scene-event">
+  <h2 class="section-title">Save The Date</h2>
+
+  <div class="countdown" id="countdown">
+    <div class="cd-box"><span class="cd-num" id="cd-days">00</span><span class="cd-lbl">Hari</span></div>
+    <div class="cd-box"><span class="cd-num" id="cd-hours">00</span><span class="cd-lbl">Jam</span></div>
+    <div class="cd-box"><span class="cd-num" id="cd-mins">00</span><span class="cd-lbl">Menit</span></div>
+    <div class="cd-box"><span class="cd-num" id="cd-secs">00</span><span class="cd-lbl">Detik</span></div>
+  </div>
+
+  <div class="card">
+    <h3 class="event-heading">Akad Nikah</h3>
+    <p class="event-meta">
+      Sabtu, 26 Desember 2026<br />
+      09:00 – 11:00<br />
+      [Nama Masjid / Lokasi]
+    </p>
+    <a class="btn-outline" href="https://maps.google.com" target="_blank" rel="noopener">Lihat Peta</a>
+  </div>
+
+  <div class="card">
+    <h3 class="event-heading">Resepsi / Walimatul Urus</h3>
+    <p class="event-meta">
+      Sabtu, 26 Desember 2026<br />
+      11:30 – 16:00<br />
+      [Nama Dewan / Gedung]
+    </p>
+    <a class="btn-outline" href="https://maps.google.com" target="_blank" rel="noopener">Lihat Peta</a>
+  </div>
+</section>
+
+<!-- 7. Galeri -->
+<section class="scene gallery-scene" id="scene-gallery">
+  <h2 class="section-title">Galeri</h2>
+  <div class="gallery-grid">
+    <div class="gallery-item" role="img" aria-label="Foto Galeri 1"></div>
+    <div class="gallery-item" role="img" aria-label="Foto Galeri 2"></div>
+    <div class="gallery-item" role="img" aria-label="Foto Galeri 3"></div>
+    <div class="gallery-item" role="img" aria-label="Foto Galeri 4"></div>
+  </div>
+</section>
+
+<!-- 8. RSVP & Ucapan -->
+<section class="scene rsvp-scene" id="scene-rsvp">
+  <h2 class="section-title">RSVP &amp; Ucapan</h2>
+  <form class="card" id="rsvpForm">
+    <div class="form-group">
+      <label for="guestName">Nama</label>
+      <input class="form-control" id="guestName" type="text" placeholder="Nama lengkap" required />
+    </div>
+    <div class="form-group">
+      <label for="attendance">Kehadiran</label>
+      <select class="form-control" id="attendance">
+        <option value="Hadir">Hadir</option>
+        <option value="Tidak Hadir">Tidak Hadir</option>
+        <option value="Ragu-ragu">Masih Ragu</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="wishText">Ucapan &amp; Doa</label>
+      <textarea class="form-control" id="wishText" rows="2" placeholder="Tuliskan doa terbaik..." required></textarea>
+    </div>
+    <button type="submit" class="btn-open" style="width:100%;">Kirim Ucapan</button>
+  </form>
+
+  <div class="wishes-list" id="wishesList"></div>
+</section>
+
+<!-- 9. Hadiah Digital & Penutup -->
+<section class="scene closing-scene" id="scene-closing">
+  <h2 class="section-title">Terima Kasih</h2>
+  <div class="card" style="background: rgba(255,249,242,0.1); border-color: rgba(217,190,152,0.4); color: #fff9f2;">
+    <p style="font-size:0.86rem; margin-bottom:6px;">Hadiah Digital (Opsional)</p>
+    <p id="accNumber" style="font-size:1.1rem; font-weight:600; letter-spacing:0.06em;">1234 5678 9012</p>
+    <p style="font-size:0.78rem; opacity:0.85;">Bank [Nama Bank] — a.n. Aimi / Faiz</p>
+    <button type="button" class="btn-copy" id="btnCopyAcc">Salin Nomor Rekening</button>
+  </div>
+  <p class="verse-text" style="font-size:0.95rem; margin-top:12px;">
+    Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.
+  </p>
+  <p class="eyebrow" style="color:#f6efe6; margin-top:16px;">Wassalamu&apos;alaikum Warahmatullahi Wabarakatuh</p>
+</section>
+
+  </main>
+
+  <script>
+    // Tombol BUKA UNDANGAN: scroll ke section berikutnya / buka state undangan
+    const appShell = document.getElementById("appShell");
+    const btnOpen = document.getElementById("btnOpenInvitation");
+
+    btnOpen.addEventListener("click", () => {
+      appShell.classList.remove("locked");
+      document.getElementById("scene-hero").scrollIntoView({ behavior: "smooth" });
+    });
+
+    // Partikel kelopak gugur ringan
+    const canvas = document.getElementById("petals-canvas");
+    const ctx = canvas.getContext("2d");
+
+    function resizeCanvas() {
+      const rect = appShell.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    const petals = Array.from({ length: 18 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: 3 + Math.random() * 4,
+      vy: 0.7 + Math.random() * 1.1,
+      vx: -0.4 + Math.random() * 0.8,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.04,
+      color: Math.random() > 0.45 ? "rgba(194, 78, 96, 0.72)" : "rgba(104, 66, 42, 0.65)"
+    }));
+
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const p of petals) {
+        p.x += p.vx + Math.sin(p.y * 0.02) * 0.35;
+        p.y += p.vy;
+        p.rot += p.vRot;
+
+        if (p.y > canvas.height + 12) {
+          p.y = -12;
+          p.x = Math.random() * canvas.width;
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.r * 1.3, p.r * 0.7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      requestAnimationFrame(tick);
+    }
+    tick();
+
+// Countdown target (ubah tanggal sesuai acara)
+const targetDate = new Date("2026-12-26T09:00:00+08:00").getTime();
+
+function updateCountdown() {
+  const diff = Math.max(0, targetDate - Date.now());
+  const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+  const m = Math.floor((diff / (1000 * 60)) % 60);
+  const s = Math.floor((diff / 1000) % 60);
+
+  document.getElementById("cd-days").textContent = String(d).padStart(2, "0");
+  document.getElementById("cd-hours").textContent = String(h).padStart(2, "0");
+  document.getElementById("cd-mins").textContent = String(m).padStart(2, "0");
+  document.getElementById("cd-secs").textContent = String(s).padStart(2, "0");
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+// RSVP & Ucapan lokal (client-side)
+const rsvpForm = document.getElementById("rsvpForm");
+const wishesList = document.getElementById("wishesList");
+
+rsvpForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = document.getElementById("guestName").value.trim();
+  const status = document.getElementById("attendance").value;
+  const msg = document.getElementById("wishText").value.trim();
+  if (!name || !msg) return;
+
+  const item = document.createElement("div");
+  item.className = "wish-item";
+  item.innerHTML = `<strong>${name} (${status})</strong><span>${msg}</span>`;
+  wishesList.prepend(item);
+  rsvpForm.reset();
+});
+
+// Salin nomor rekening
+document.getElementById("btnCopyAcc").addEventListener("click", async () => {
+  const text = document.getElementById("accNumber").textContent.trim();
+  try {
+    await navigator.clipboard.writeText(text);
+    const btn = document.getElementById("btnCopyAcc");
+    btn.textContent = "Tersalin!";
+    setTimeout(() => (btn.textContent = "Salin Nomor Rekening"), 1800);
+  } catch {
+    alert("Salin manual: " + text);
+  }
+});
+
+  </script>
+</body>
+</html>
